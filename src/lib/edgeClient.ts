@@ -11,7 +11,6 @@ import type {
 import {
   JEV_MODEL,
   JEV_COST_PER_M_INPUT,
-  EMBED_COST_PER_M_INPUT,
   MAX_EMBED_LINES,
 } from '@/types';
 import { FunctionsHttpError, FunctionsRelayError, FunctionsFetchError } from '@supabase/supabase-js';

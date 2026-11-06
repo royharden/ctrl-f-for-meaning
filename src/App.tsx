@@ -1,16 +1,16 @@
-import { useState, useCallback, useRef, type ReactNode } from 'react';
+import { useState, useCallback, useRef } from 'react';
 import {
   Search, FileText, Zap, MessageSquare, GitCompareArrows,
-  BarChart3, Upload, Clipboard, BookOpen, Loader2, ChevronDown,
+  BarChart3, Upload, Clipboard, BookOpen, Loader2,
   CheckCircle2, AlertTriangle, CircleSlash, Cpu, Database,
   ArrowRight, Layers, Tag, ScanLine, Brain, Sparkles, Info,
 } from 'lucide-react';
 import type {
   DocLine, DocSection, VerdictThresholds, WriterMode,
-  SearchResult, BaselineResult, TopLine,
+  TopLine,
 } from '@/types';
 import {
-  prepareDocument, isTwoPass, getNeighborLines,
+  prepareDocument, isTwoPass,
 } from '@/lib/documentPrep';
 import { computeVerdict, verdictLabel, verdictColor, noulConfidence } from '@/lib/verdict';
 import {
@@ -22,10 +22,6 @@ import { sampleDocuments, presetQueries, type SampleDoc } from '@/data/sampleDoc
 import { extractPdfText } from '@/lib/pdfExtract';
 import { saveDocument } from '@/lib/edgeClient';
 import { MAX_QUERY_CHARS } from '@/types';
-
-type DocSource =
-  | { type: 'sample'; doc: SampleDoc }
-  | { type: 'custom'; title: string; text: string };
 
 interface PreparedDoc {
   lines: DocLine[];
@@ -57,7 +53,6 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<'result' | 'document' | 'comparison' | 'stats'>('result');
   const [error, setError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const docViewerRef = useRef<HTMLDivElement>(null);
 
   const loadSample = useCallback(async (doc: SampleDoc) => {
     setLoadingDoc(true);
@@ -289,7 +284,6 @@ export default function App() {
             offlineReplay={offlineReplay}
             setOfflineReplay={setOfflineReplay}
             presets={presetQueries.filter((p) => p.docId === prepared.sourceId)}
-            allPresets={presetQueries}
             onPresetClick={handlePresetClick}
           />
 
@@ -297,7 +291,6 @@ export default function App() {
             active={activeTab}
             setActive={setActiveTab}
             showComparison={showComparison || compareEmbeddings}
-            hasResult={!!outcome}
           />
 
           <div className="max-w-7xl mx-auto px-6 pb-16">
@@ -322,7 +315,6 @@ export default function App() {
             {activeTab === 'comparison' && (
               <ComparisonPanel
                 outcome={outcome}
-                searching={searching}
                 onCitationClick={handleCitationClick}
               />
             )}
@@ -530,7 +522,7 @@ function HowItWorks() {
 function SearchBar({
   query, setQuery, onSearch, searching, compareEmbeddings, setCompareEmbeddings,
   writerMode, setWriterMode, offlineReplay, setOfflineReplay,
-  presets, allPresets, onPresetClick,
+  presets, onPresetClick,
 }: {
   query: string;
   setQuery: (s: string) => void;
@@ -543,7 +535,6 @@ function SearchBar({
   offlineReplay: boolean;
   setOfflineReplay: (b: boolean) => void;
   presets: typeof presetQueries;
-  allPresets: typeof presetQueries;
   onPresetClick: (q: string, docId: string) => void;
 }) {
   return (
@@ -654,11 +645,10 @@ function Toggle({ checked, onChange, icon: Icon, label }: {
   );
 }
 
-function Tabs({ active, setActive, showComparison, hasResult }: {
+function Tabs({ active, setActive, showComparison }: {
   active: string;
   setActive: (t: 'result' | 'document' | 'comparison' | 'stats') => void;
   showComparison: boolean;
-  hasResult: boolean;
 }) {
   const tabs = [
     { id: 'result', label: 'Result', icon: MessageSquare, show: true },
@@ -981,10 +971,9 @@ function DocumentViewer({
 }
 
 function ComparisonPanel({
-  outcome, searching, onCitationClick,
+  outcome, onCitationClick,
 }: {
   outcome: SearchOutcome | null;
-  searching: boolean;
   onCitationClick: (id: string) => void;
 }) {
   if (!outcome || !outcome.baseline) {
