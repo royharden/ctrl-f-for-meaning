@@ -284,7 +284,6 @@ export default function App() {
             offlineReplay={offlineReplay}
             setOfflineReplay={setOfflineReplay}
             presets={presetQueries.filter((p) => p.docId === prepared.sourceId)}
-            allPresets={presetQueries}
             onPresetClick={handlePresetClick}
           />
 
@@ -292,7 +291,6 @@ export default function App() {
             active={activeTab}
             setActive={setActiveTab}
             showComparison={showComparison || compareEmbeddings}
-            hasResult={!!outcome}
           />
 
           <div className="max-w-7xl mx-auto px-6 pb-16">
@@ -317,7 +315,6 @@ export default function App() {
             {activeTab === 'comparison' && (
               <ComparisonPanel
                 outcome={outcome}
-                searching={searching}
                 onCitationClick={handleCitationClick}
               />
             )}
@@ -538,7 +535,6 @@ function SearchBar({
   offlineReplay: boolean;
   setOfflineReplay: (b: boolean) => void;
   presets: typeof presetQueries;
-  allPresets: typeof presetQueries;
   onPresetClick: (q: string, docId: string) => void;
 }) {
   return (
@@ -653,7 +649,6 @@ function Tabs({ active, setActive, showComparison }: {
   active: string;
   setActive: (t: 'result' | 'document' | 'comparison' | 'stats') => void;
   showComparison: boolean;
-  hasResult: boolean;
 }) {
   const tabs = [
     { id: 'result', label: 'Result', icon: MessageSquare, show: true },
@@ -979,7 +974,6 @@ function ComparisonPanel({
   outcome, onCitationClick,
 }: {
   outcome: SearchOutcome | null;
-  searching: boolean;
   onCitationClick: (id: string) => void;
 }) {
   if (!outcome || !outcome.baseline) {
